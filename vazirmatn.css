@@ -1,0 +1,8 @@
+/* فونت وزیرمتن (نسخه 33.003) - فایل متغیر: همه وزن‌های ۱۰۰ تا ۹۰۰ فقط در یک فایل */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('Vazirmatn-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
