@@ -33,15 +33,41 @@ jobs:
           npx cap init Frooshyar ir.frooshyar.app --web-dir www
           npx cap add android
           sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          cat > android/app/src/main/java/ir/frooshyar/app/MainActivity.java <<'EOF'
+          package ir.frooshyar.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getBridge().getWebView().getSettings().setTextZoom(100);
+              }
+          }
+          EOF
           npx cap sync android
 
-      - name: Build debug APK
+      - name: Build release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+
+      - name: Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.jks"
+          TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $TOOLS/zipalign -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $TOOLS/apksigner sign --ks "$RUNNER_TEMP/key.jks" --ks-key-alias frooshyar \
+            --ks-pass env:KEYSTORE_PASSWORD --out frooshyar.apk aligned.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: frooshyar-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: frooshyar.apk
