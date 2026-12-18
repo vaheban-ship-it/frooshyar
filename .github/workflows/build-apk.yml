@@ -24,6 +24,7 @@ jobs:
           find . -maxdepth 1 -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' \
             -o -name '*.json' -o -name '*.png' -o -name '*.jpg' -o -name '*.ttf' \
             -o -name '*.woff2' \) -exec cp {} www/ \;
+          cp -r images fonts www/
 
       - name: Create Android project
         run: |
@@ -34,7 +35,7 @@ jobs:
           npx cap add android
           sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <application|' android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          cat > android/app/src/main/java/ir/frooshyar/app/MainActivity.java <<'EOF'
+          cat > android/app/src/main/java/ir/frooshyar/app/MainActivity.java <<'EOF2'
           package ir.frooshyar.app;
 
           import android.os.Bundle;
@@ -47,7 +48,7 @@ jobs:
                   getBridge().getWebView().getSettings().setTextZoom(100);
               }
           }
-          EOF
+          EOF2
           npx cap sync android
 
       - name: Build release APK
