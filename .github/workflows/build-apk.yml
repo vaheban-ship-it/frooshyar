@@ -91,7 +91,12 @@ jobs:
         continue-on-error: true
         run: |
           set -e
+          if ! command -v magick >/dev/null && ! command -v convert >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq imagemagick
+          fi
           IM=$(command -v magick || command -v convert)
+          echo "Using: $IM"
           RES=android/app/src/main/res
           BG=$($IM images/icon-maskable-512.png -format '%[hex:p{3,3}]' info: | cut -c1-6)
           for spec in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
@@ -102,6 +107,7 @@ jobs:
             $IM images/icon-maskable-512.png -resize ${fg}x${fg} $RES/mipmap-$d/ic_launcher_fg.png
           done
           mkdir -p $RES/values $RES/mipmap-anydpi-v26
+          ls $RES/mipmap-xxxhdpi
           echo "<resources><color name=\"frooshyar_icon_bg\">#$BG</color></resources>" > $RES/values/frooshyar_colors.xml
           for n in ic_launcher ic_launcher_round; do
             echo '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/frooshyar_icon_bg"/><foreground android:drawable="@mipmap/ic_launcher_fg"/></adaptive-icon>' > $RES/mipmap-anydpi-v26/$n.xml
